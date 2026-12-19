@@ -1,7 +1,7 @@
 ---
 title: "Qualité de vie"
 lieu: "Carentan-Les-Marais (50)"
-categories: ["Presse"]
+categories: ["Presse", "Environnement"]
 description: "Les associations Cotentin Nature et qualité de vie s'allie à Baie vivante et solidaire"
 ---
 

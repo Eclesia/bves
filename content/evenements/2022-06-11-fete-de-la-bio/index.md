@@ -1,7 +1,8 @@
 ---
 title: "La fête de la bio"
+date_fin: 2022-06-12
 lieu: "Theil (50)"
-categories: ["Alimentation"]
+categories: ["Alimentation", "Association"]
 description: "La Fête de la Bio Normandie est un événement régional de promotion de la filière biologique allant de département en département normand."
 ---
 

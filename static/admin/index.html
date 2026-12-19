@@ -546,11 +546,12 @@ async function blobToB64(b){return bytesToB64(new Uint8Array(await b.arrayBuffer
 
 /* ---------- GitHub ---------- */
 async function gh(path,opts={}){
-  const url=path.startsWith('https://')?path:`https://api.github.com/repos/${enc(cfg.owner)}/${enc(cfg.repo)}/${path}`;
+  const base=`https://api.github.com/repos/${enc(cfg.owner)}/${enc(cfg.repo)}`;
+  const url=path.startsWith('https://')?path:path?`${base}/${path}`:base;
   const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+token};
   if(opts.body)headers['Content-Type']='application/json';
   let res;
-  try{res=await fetch(url,{...opts,headers,cache:'no-store'})}catch(e){throw new Error('Impossible de joindre GitHub (connexion internet ?)')}
+  try{res=await fetch(url,{...opts,headers,cache:'no-store'})}catch(e){throw new Error("Impossible de joindre GitHub ("+(e&&e.message||'erreur réseau')+"). Vérifiez la connexion internet, et désactivez un éventuel bloqueur de publicités ou extension de confidentialité pour cette page.")}
   if(!res.ok){let msg='';try{msg=(await res.json()).message||''}catch(e){}
     const err=new Error(({401:'Jeton refusé ou expiré.',403:'Accès refusé par GitHub. '+msg,404:'Introuvable (dépôt, branche ou droits du jeton).',409:'Conflit : le dépôt a changé entre-temps. Réessayez.',422:'GitHub a refusé la modification. '+msg}[res.status])||('Erreur GitHub '+res.status+' '+msg));
     err.status=res.status;throw err}
@@ -942,8 +943,14 @@ function mdWrap(kind){
 }
 
 /* ---------- Connexion ---------- */
+function cleanToken(t){
+  t=String(t||'').replace(/[\s\u200B-\u200D\uFEFF\u00A0]+/g,'').replace(/^(Bearer|token)/i,'');
+  if(!t)throw new Error('Collez le jeton GitHub.');
+  if(!/^[\x21-\x7E]+$/.test(t))throw new Error('Le jeton contient des caractères invalides (guillemets, accents, « … »). Copiez-le à nouveau directement depuis GitHub.');
+  return t;
+}
 async function login(tok,persist){
-  token=tok;
+  token=cleanToken(tok);tok=token;
   const repo=await gh('');
   if(!repo.permissions||!repo.permissions.push)throw new Error("Ce jeton peut lire le dépôt mais pas y écrire. Donnez-lui la permission « Contents : Read and write ».");
   store.set('bves-admin-token',tok,persist);store.set('bves-admin-cfg',JSON.stringify(cfg),true);
@@ -1034,7 +1041,7 @@ window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.
 (async function init(){
   try{const c=JSON.parse(store.get('bves-admin-cfg')||'null');if(c)cfg={...DEFAULT_CFG,...c}}catch(e){}
   $('#cfgOwner').value=cfg.owner;$('#cfgRepo').value=cfg.repo;$('#cfgBranch').value=cfg.branch;
-  const saved=store.get('bves-admin-token');
+  let saved=store.get('bves-admin-token');try{saved=saved&&cleanToken(saved)}catch(e){saved=null}
   if(saved){token=saved;try{await loadAll();show('list');renderList();return}catch(e){$('#loginErr').textContent=e.message;token=null;store.del('bves-admin-token')}}
   show('login');
 })();

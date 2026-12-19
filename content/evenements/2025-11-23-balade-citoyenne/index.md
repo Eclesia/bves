@@ -1,8 +1,8 @@
 ---
 title: "Balade citoyenne"
 lieu: "Carentan-Les-Marais (50)"
-categories: ["Politique"]
-description: "Découverte des services et infrastructures au service des habitants"
+categories: ["Presse", "Information", "Kifékoi"]
+description: "Découverte des services et infrastructures au service des habitants."
 resources:
   - src: affiche.jpg
     title: "Affiche (JPG)"

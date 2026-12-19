@@ -1,5 +1,6 @@
 ---
-title: "Assemblée Générale de l'association Baie Vivante et Solidaire"
+title: "Assemblée Générale de l'association Baie Vivante et Solidaire 2025"
+heure: "13h"
 lieu: "Picauville (50)"
 categories: ["Association"]
 description: "Assemblée générale de l'association"

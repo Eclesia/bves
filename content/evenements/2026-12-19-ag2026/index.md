@@ -1,5 +1,5 @@
 ---
-title: "AG BV&S 2026"
+title: "Assemblée Générale de l'association Baie Vivante et Solidaire 2026"
 heure: "10h"
 lieu: "Chef-du-Pont"
 categories: ["Association"]

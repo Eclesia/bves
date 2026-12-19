@@ -1,5 +1,5 @@
 ---
-title: "Assemblée Générale de l'association Baie Vivante et Solidaire 2026"
+title: "Assemblée Générale 2026 - Baie Vivante et Solidaire"
 heure: "10h"
 lieu: "Chef-du-Pont (50)"
 categories: ["Association"]

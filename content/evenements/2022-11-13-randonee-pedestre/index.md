@@ -1,5 +1,6 @@
 ---
 title: "Randonnée pédestre"
+heure: "14h"
 lieu: "Carentan-les-marais (50)"
 categories: ["Environnement", "Tourisme mémoriel"]
 description: ""

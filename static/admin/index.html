@@ -144,8 +144,9 @@ dialog .field{margin-bottom:12px}
           <label for="token">Jeton GitHub</label>
           <input id="token" type="password" autocomplete="off" placeholder="github_pat_…" required>
         </div>
+        <p class="hint" id="repoLine"></p>
         <label class="row hint" style="margin:10px 0"><input type="checkbox" id="remember"> Rester connecté sur cet appareil</label>
-        <details>
+        <details id="cfgBox">
           <summary>Paramètres du dépôt</summary>
           <div class="grid">
             <div class="field"><label for="cfgOwner">Propriétaire</label><input id="cfgOwner"></div>
@@ -494,7 +495,18 @@ const SECTIONS={
 };
 const ORDER=['title','date','date_fin','heure','lieu','categories','description','resources'];
 const DEFAULT_CATS=['Culture','Environnement','Alimentation','Politique','Musique'];
-const DEFAULT_CFG={owner:'eclesia',repo:'bves',branch:'main'};
+/* Dépôt détecté depuis l'adresse de la page :
+   https://<compte>.github.io/<depot>/admin/  → <compte>/<depot>
+   https://<compte>.github.io/admin/          → <compte>/<compte>.github.io
+   Avec un nom de domaine personnalisé, le dépôt se règle dans « Paramètres du dépôt ». */
+function detectRepo(){
+  const m=location.hostname.toLowerCase().match(/^([a-z0-9-]+)\.github\.io$/);if(!m)return null;
+  const seg=location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const i=seg.lastIndexOf('admin');if(i<0)return null;
+  return{owner:m[1],repo:i>0?seg[i-1]:m[1]+'.github.io'};
+}
+const DETECTED=detectRepo();
+const DEFAULT_CFG={owner:DETECTED?DETECTED.owner:'',repo:DETECTED?DETECTED.repo:'',branch:'main'};
 const LABELS={draft:'Brouillon',weight:"Ordre d'affichage",cover:'Image',documents:'Documents (Pages CMS)',image_alt:"Texte alternatif de l'image",slug:'Adresse',tags:'Mots-clés'};
 
 let cfg={...DEFAULT_CFG},token=null;
@@ -962,6 +974,7 @@ function logout(){if(state.dirty&&!confirm('Des modifications ne sont pas enregi
 $('#loginForm').addEventListener('submit',async ev=>{
   ev.preventDefault();$('#loginErr').textContent='';
   cfg={owner:$('#cfgOwner').value.trim()||DEFAULT_CFG.owner,repo:$('#cfgRepo').value.trim()||DEFAULT_CFG.repo,branch:$('#cfgBranch').value.trim()||DEFAULT_CFG.branch};
+  if(!cfg.owner||!cfg.repo){$('#cfgBox').open=true;$('#loginErr').textContent='Indiquez le propriétaire et le nom du dépôt GitHub dans « Paramètres du dépôt ».';return}
   $('#loginBtn').disabled=true;
   try{await login($('#token').value.trim(),$('#remember').checked);await loadAll();show('list');renderList()}
   catch(e){$('#loginErr').textContent=e.message;token=null}
@@ -1040,8 +1053,11 @@ window.addEventListener('beforeunload',e=>{if(state.dirty){e.preventDefault();e.
 /* ---------- Démarrage ---------- */
 (async function init(){
   try{const c=JSON.parse(store.get('bves-admin-cfg')||'null');if(c)cfg={...DEFAULT_CFG,...c}}catch(e){}
+  if(DETECTED){cfg.owner=DETECTED.owner;cfg.repo=DETECTED.repo} // l'adresse de la page prime
+  if(!cfg.owner||!cfg.repo)$('#cfgBox').open=true;
   $('#cfgOwner').value=cfg.owner;$('#cfgRepo').value=cfg.repo;$('#cfgBranch').value=cfg.branch;
-  let saved=store.get('bves-admin-token');try{saved=saved&&cleanToken(saved)}catch(e){saved=null}
+  $('#repoLine').textContent=cfg.owner&&cfg.repo?`Dépôt : ${cfg.owner}/${cfg.repo} (branche ${cfg.branch})`:'';
+  let saved=store.get('bves-admin-token');if(!cfg.owner||!cfg.repo)saved=null;try{saved=saved&&cleanToken(saved)}catch(e){saved=null}
   if(saved){token=saved;try{await loadAll();show('list');renderList();return}catch(e){$('#loginErr').textContent=e.message;token=null;store.del('bves-admin-token')}}
   show('login');
 })();

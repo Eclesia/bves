@@ -124,3 +124,8 @@ nav{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-conten
 .event:hover{background:var(--alt)}
 .event:hover h3 a{text-decoration:underline}
 .event:has(h3 a:focus-visible){outline:2px solid var(--c,var(--vert));outline-offset:-2px}
+
+/* Bouton discret vers la page d'administration (en haut à droite, à côté du mode sombre) */
+.nav-tools{display:flex;align-items:center;gap:.6rem;flex:none}
+.admin-link{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--alt);color:var(--muted);text-decoration:none;opacity:.75;transition:opacity .15s,color .15s}
+.admin-link:hover,.admin-link:focus-visible{opacity:1;color:var(--ink)}

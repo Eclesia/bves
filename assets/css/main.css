@@ -115,3 +115,12 @@ nav{display:flex;flex-wrap:wrap;gap:.5rem 2rem;align-items:center;justify-conten
 .event>*{position:relative;z-index:1}
 .event.has-cover::before{content:"";position:absolute;inset:-6px;z-index:0;background:var(--cover) center/cover no-repeat;filter:grayscale(0.7) blur(0px);opacity:.1}
 .event.has-cover::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,var(--card) 5%,transparent 80%);opacity:.65}
+
+/* Ligne d'événement entière cliquable (le lien du titre couvre toute la ligne ; les catégories restent cliquables) */
+.event.has-cover::before,.event.has-cover::after{z-index:-1}
+.event>div:not(.date){position:static}
+.event h3 a::before{content:"";position:absolute;inset:0;z-index:1}
+.event>.tag{z-index:2}
+.event:hover{background:var(--alt)}
+.event:hover h3 a{text-decoration:underline}
+.event:has(h3 a:focus-visible){outline:2px solid var(--c,var(--vert));outline-offset:-2px}

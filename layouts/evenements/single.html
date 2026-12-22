@@ -1,6 +1,6 @@
 {{ define "main" }}
 <article class="page cat-{{ index .Params.categories 0 | urlize }}"><div class="wrap narrow">
-  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="{{ "/" | relURL }}">Accueil</a><a href="{{ "evenements/" | relLangURL }}">Événements</a><span>{{ .Title }}</span></nav>
+  <nav class="crumbs" aria-label="Fil d’Ariane"><a href="{{ "./" | relURL }}">Accueil</a><a href="{{ "evenements/" | relLangURL }}">Événements</a><span>{{ .Title }}</span></nav>
   <p>{{ partial "tags.html" . }}</p>
   <h1>{{ .Title }}</h1>
   <p class="lead">{{ .Description }}</p>
